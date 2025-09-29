@@ -1,0 +1,89 @@
+# Docker Compose configuration for Product Management System
+# This file defines the services needed to run the entire application
+
+version: '3.8'
+
+services:
+  # SQL Server database service
+  # This provides the database for storing products, brands, collections, and files
+  sqlserver:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    container_name: productmanagement_db
+    environment:
+      # Set the SA (System Administrator) password
+      # In production, use a strong password and store it securely
+      SA_PASSWORD: "YourStrong@Passw0rd"
+      # Enable SQL Server to accept connections
+      ACCEPT_EULA: "Y"
+    ports:
+      # Map port 1433 (SQL Server default) to host port 1433
+      - "1433:1433"
+    volumes:
+      # Persist database data in a named volume
+      - sqlserver_data:/var/opt/mssql
+    networks:
+      - productmanagement_network
+    restart: unless-stopped
+
+  # .NET Core Web API service
+  # This is the backend API that handles product management operations
+  api:
+    build:
+      # Build the API from the ProductManagementAPI directory
+      context: ./ProductManagementAPI
+      dockerfile: Dockerfile
+    container_name: productmanagement_api
+    environment:
+      # Connection string for the database
+      # This connects to the SQL Server container
+      ConnectionStrings__DefaultConnection: "Server=sqlserver,1433;Database=ProductManagementDB;User Id=sa;Password=YourStrong@Passw0rd;TrustServerCertificate=true;MultipleActiveResultSets=true"
+      # ASP.NET Core environment
+      ASPNETCORE_ENVIRONMENT: "Production"
+      # ASP.NET Core URLs (listen on all interfaces)
+      ASPNETCORE_URLS: "http://+:80"
+    ports:
+      # Map port 80 from container to host port 5000
+      - "5000:80"
+    depends_on:
+      # Wait for SQL Server to be ready before starting
+      - sqlserver
+    networks:
+      - productmanagement_network
+    restart: unless-stopped
+    volumes:
+      # Mount a volume for file uploads
+      - uploads:/app/uploads
+
+  # React frontend service
+  # This serves the React application
+  frontend:
+    build:
+      # Build the frontend from the ProductManagementFrontend directory
+      context: ./ProductManagementFrontend
+      dockerfile: Dockerfile
+    container_name: productmanagement_frontend
+    ports:
+      # Map port 80 from container to host port 3000
+      - "3000:80"
+    depends_on:
+      # Wait for the API to be ready before starting
+      - api
+    networks:
+      - productmanagement_network
+    restart: unless-stopped
+
+# Named volumes for data persistence
+# These ensure data survives container restarts and updates
+volumes:
+  # SQL Server data volume
+  sqlserver_data:
+    driver: local
+  # File uploads volume
+  uploads:
+    driver: local
+
+# Network for service communication
+# All services can communicate with each other using service names
+networks:
+  productmanagement_network:
+    driver: bridge
