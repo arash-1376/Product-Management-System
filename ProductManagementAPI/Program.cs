@@ -28,7 +28,13 @@ builder.Services.AddCors(options =>
 
 // Add controllers to handle HTTP requests
 // This enables the API controllers we'll create
-builder.Services.AddControllers();
+builder.Services.AddControllers()
+    .AddJsonOptions(options =>
+    {
+        options.JsonSerializerOptions.ReferenceHandler = System.Text.Json.Serialization.ReferenceHandler.IgnoreCycles;
+        options.JsonSerializerOptions.WriteIndented = true;
+        options.JsonSerializerOptions.PropertyNamingPolicy = null; // Use PascalCase instead of camelCase
+    });
 
 // Add the Excel import service
 // This service will handle Excel file processing

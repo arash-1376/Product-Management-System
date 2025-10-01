@@ -146,9 +146,9 @@ const App: React.FC = () => {
       
       if (editingProduct) {
         // Update existing product
-        await axios.put(`${API_BASE_URL}/products/${editingProduct.id}`, {
+        await axios.put(`${API_BASE_URL}/products/${editingProduct.ID}`, {
           ...formData,
-          id: editingProduct.id
+          ID: editingProduct.ID
         });
         setSuccess('Product updated successfully!');
       } else {
@@ -161,11 +161,11 @@ const App: React.FC = () => {
       setShowModal(false);
       setEditingProduct(null);
       setFormData({
-        code: '',
-        description: '',
-        extendedDescription: '',
-        fidBrand: undefined,
-        fidCollection: undefined
+        Code: '',
+        Description: '',
+        ExtendedDescription: '',
+        FIDBrand: undefined,
+        FIDCollection: undefined
       });
       
       // Refresh the products list
@@ -180,11 +180,11 @@ const App: React.FC = () => {
   const handleEdit = (product: Product) => {
     setEditingProduct(product);
     setFormData({
-      code: product.code,
-      description: product.description,
-      extendedDescription: product.extendedDescription || '',
-      fidBrand: product.fidBrand,
-      fidCollection: product.fidCollection
+      Code: product.Code,
+      Description: product.Description,
+      ExtendedDescription: product.ExtendedDescription || '',
+      FIDBrand: product.FIDBrand,
+      FIDCollection: product.FIDCollection
     });
     setShowModal(true);
   };
@@ -244,7 +244,7 @@ const App: React.FC = () => {
       });
 
       const operation = isUpdate ? 'updated' : 'imported';
-      setSuccess(`Successfully ${operation} ${response.data.importedCount || response.data.updatedCount} products!`);
+      setSuccess(`Successfully ${operation} ${response.data.ImportedCount || response.data.UpdatedCount} products!`);
       
       // Clear the selected file
       setSelectedFile(null);
@@ -393,13 +393,13 @@ const App: React.FC = () => {
               </thead>
               <tbody>
                 {products.map((product) => (
-                  <tr key={product.id}>
-                    <td>{product.code}</td>
-                    <td>{product.description}</td>
-                    <td>{product.extendedDescription || '-'}</td>
-                    <td>{product.brand?.description || '-'}</td>
-                    <td>{product.collection?.description || '-'}</td>
-                    <td>{new Date(product.tsins).toLocaleDateString()}</td>
+                  <tr key={product.ID}>
+                    <td>{product.Code}</td>
+                    <td>{product.Description}</td>
+                    <td>{product.ExtendedDescription || '-'}</td>
+                    <td>{product.Brand?.Description || '-'}</td>
+                    <td>{product.Collection?.Description || '-'}</td>
+                    <td>{new Date(product.TSINS).toLocaleDateString()}</td>
                     <td>
                       <button
                         className="btn"
@@ -409,7 +409,7 @@ const App: React.FC = () => {
                       </button>
                       <button
                         className="btn btn-danger"
-                        onClick={() => handleDelete(product.id)}
+                        onClick={() => handleDelete(product.ID)}
                       >
                         Delete
                       </button>
@@ -435,68 +435,68 @@ const App: React.FC = () => {
             
             <form onSubmit={handleSubmit}>
               <div className="form-group">
-                <label htmlFor="code">Product Code:</label>
+                <label htmlFor="Code">Product Code:</label>
                 <input
                   type="text"
-                  id="code"
-                  name="code"
-                  value={formData.code}
+                  id="Code"
+                  name="Code"
+                  value={formData.Code}
                   onChange={handleInputChange}
                   required
                 />
               </div>
               
               <div className="form-group">
-                <label htmlFor="description">Description:</label>
+                <label htmlFor="Description">Description:</label>
                 <input
                   type="text"
-                  id="description"
-                  name="description"
-                  value={formData.description}
+                  id="Description"
+                  name="Description"
+                  value={formData.Description}
                   onChange={handleInputChange}
                   required
                 />
               </div>
               
               <div className="form-group">
-                <label htmlFor="extendedDescription">Extended Description:</label>
+                <label htmlFor="ExtendedDescription">Extended Description:</label>
                 <textarea
-                  id="extendedDescription"
-                  name="extendedDescription"
-                  value={formData.extendedDescription}
+                  id="ExtendedDescription"
+                  name="ExtendedDescription"
+                  value={formData.ExtendedDescription}
                   onChange={handleInputChange}
                 />
               </div>
               
               <div className="form-group">
-                <label htmlFor="fidBrand">Brand (optional):</label>
+                <label htmlFor="FIDBrand">Brand (optional):</label>
                 <select
-                  id="fidBrand"
-                  name="fidBrand"
-                  value={formData.fidBrand || ''}
+                  id="FIDBrand"
+                  name="FIDBrand"
+                  value={formData.FIDBrand || ''}
                   onChange={handleInputChange}
                 >
                   <option value="">Select a brand</option>
                   {brands.map(brand => (
-                    <option key={brand.id} value={brand.id}>
-                      {brand.description} ({brand.code})
+                    <option key={brand.ID} value={brand.ID}>
+                      {brand.Description} ({brand.Code})
                     </option>
                   ))}
                 </select>
               </div>
               
               <div className="form-group">
-                <label htmlFor="fidCollection">Collection (optional):</label>
+                <label htmlFor="FIDCollection">Collection (optional):</label>
                 <select
-                  id="fidCollection"
-                  name="fidCollection"
-                  value={formData.fidCollection || ''}
+                  id="FIDCollection"
+                  name="FIDCollection"
+                  value={formData.FIDCollection || ''}
                   onChange={handleInputChange}
                 >
                   <option value="">Select a collection</option>
                   {collections.map(collection => (
-                    <option key={collection.id} value={collection.id}>
-                      {collection.description} ({collection.code})
+                    <option key={collection.ID} value={collection.ID}>
+                      {collection.Description} ({collection.Code})
                     </option>
                   ))}
                 </select>
@@ -529,10 +529,13 @@ const App: React.FC = () => {
             <form onSubmit={async (e) => {
               e.preventDefault();
               try {
-                await axios.post(`${API_BASE_URL}/brands`, brandFormData);
+                await axios.post(`${API_BASE_URL}/brands`, {
+                  Code: brandFormData.Code,
+                  Description: brandFormData.Description
+                });
                 setSuccess('Brand added successfully!');
                 setShowBrandModal(false);
-                setBrandFormData({ code: '', description: '' });
+                setBrandFormData({ Code: '', Description: '' });
                 fetchBrands();
               } catch (err) {
                 setError('Failed to add brand');
@@ -543,8 +546,8 @@ const App: React.FC = () => {
                 <input
                   type="text"
                   id="brandCode"
-                  value={brandFormData.code}
-                  onChange={(e) => setBrandFormData({...brandFormData, code: e.target.value})}
+                  value={brandFormData.Code}
+                  onChange={(e) => setBrandFormData({...brandFormData, Code: e.target.value})}
                   required
                 />
               </div>
@@ -554,8 +557,8 @@ const App: React.FC = () => {
                 <input
                   type="text"
                   id="brandDescription"
-                  value={brandFormData.description}
-                  onChange={(e) => setBrandFormData({...brandFormData, description: e.target.value})}
+                  value={brandFormData.Description}
+                  onChange={(e) => setBrandFormData({...brandFormData, Description: e.target.value})}
                   required
                 />
               </div>
@@ -580,12 +583,13 @@ const App: React.FC = () => {
               e.preventDefault();
               try {
                 await axios.post(`${API_BASE_URL}/collections`, {
-                  ...collectionFormData,
-                  fidBrand: parseInt(collectionFormData.fidBrand)
+                  Code: collectionFormData.Code,
+                  Description: collectionFormData.Description,
+                  FIDBrand: parseInt(collectionFormData.FIDBrand)
                 });
                 setSuccess('Collection added successfully!');
                 setShowCollectionModal(false);
-                setCollectionFormData({ code: '', description: '', fidBrand: '' });
+                setCollectionFormData({ Code: '', Description: '', FIDBrand: '' });
                 fetchCollections();
               } catch (err) {
                 setError('Failed to add collection');
@@ -596,8 +600,8 @@ const App: React.FC = () => {
                 <input
                   type="text"
                   id="collectionCode"
-                  value={collectionFormData.code}
-                  onChange={(e) => setCollectionFormData({...collectionFormData, code: e.target.value})}
+                  value={collectionFormData.Code}
+                  onChange={(e) => setCollectionFormData({...collectionFormData, Code: e.target.value})}
                   required
                 />
               </div>
@@ -607,8 +611,8 @@ const App: React.FC = () => {
                 <input
                   type="text"
                   id="collectionDescription"
-                  value={collectionFormData.description}
-                  onChange={(e) => setCollectionFormData({...collectionFormData, description: e.target.value})}
+                  value={collectionFormData.Description}
+                  onChange={(e) => setCollectionFormData({...collectionFormData, Description: e.target.value})}
                   required
                 />
               </div>
@@ -617,14 +621,14 @@ const App: React.FC = () => {
                 <label htmlFor="collectionBrand">Brand:</label>
                 <select
                   id="collectionBrand"
-                  value={collectionFormData.fidBrand}
-                  onChange={(e) => setCollectionFormData({...collectionFormData, fidBrand: e.target.value})}
+                  value={collectionFormData.FIDBrand}
+                  onChange={(e) => setCollectionFormData({...collectionFormData, FIDBrand: e.target.value})}
                   required
                 >
                   <option value="">Select a brand</option>
                   {brands.map(brand => (
-                    <option key={brand.id} value={brand.id}>
-                      {brand.description} ({brand.code})
+                    <option key={brand.ID} value={brand.ID}>
+                      {brand.Description} ({brand.Code})
                     </option>
                   ))}
                 </select>

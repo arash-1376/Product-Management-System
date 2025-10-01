@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using ProductManagementAPI.Data;
 using ProductManagementAPI.Models;
+using ProductManagementAPI.DTOs;
 
 namespace ProductManagementAPI.Controllers
 {
@@ -75,14 +76,22 @@ namespace ProductManagementAPI.Controllers
         /// <param name="collection">The collection data to create</param>
         /// <returns>The created collection with its assigned ID</returns>
         [HttpPost]
-        public async Task<ActionResult<Collection>> CreateCollection(Collection collection)
+        public async Task<ActionResult<Collection>> CreateCollection(CreateCollectionDto dto)
         {
             // Validate that the brand exists
-            var brandExists = await _context.Brands.AnyAsync(b => b.ID == collection.FIDBrand);
+            var brandExists = await _context.Brands.AnyAsync(b => b.ID == dto.FIDBrand);
             if (!brandExists)
             {
-                return BadRequest($"Brand with ID {collection.FIDBrand} does not exist.");
+                return BadRequest($"Brand with ID {dto.FIDBrand} does not exist.");
             }
+
+            // Create the collection entity from the DTO
+            var collection = new Collection
+            {
+                Code = dto.Code,
+                Description = dto.Description,
+                FIDBrand = dto.FIDBrand
+            };
 
             // Add the collection to the database context
             _context.Collections.Add(collection);

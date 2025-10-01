@@ -33,17 +33,35 @@ namespace ProductManagementAPI.Controllers
         /// </summary>
         /// <returns>List of all products</returns>
         [HttpGet]
-        public async Task<ActionResult<IEnumerable<Product>>> GetProducts()
+        public async Task<ActionResult> GetProducts()
         {
             // Query the database to get all products
-            // Include related data (Brand, Collection, and ProductFiles with Files)
-            // This ensures we get the complete product information
+            // Use anonymous type to avoid circular references completely
             var products = await _context.Products
-                .Include(p => p.Brand) // Include the brand information
-                .Include(p => p.Collection) // Include the collection information
-                .Include(p => p.ProductFiles) // Include the product files
-                    .ThenInclude(pf => pf.File) // Include the actual file information
-                .ToListAsync(); // Execute the query and return as a list
+                .Select(p => new
+                {
+                    ID = p.ID,
+                    Code = p.Code,
+                    Description = p.Description,
+                    ExtendedDescription = p.ExtendedDescription,
+                    TSINS = p.TSINS,
+                    FIDBrand = p.FIDBrand,
+                    FIDCollection = p.FIDCollection,
+                    Brand = p.Brand != null ? new
+                    {
+                        ID = p.Brand.ID,
+                        Code = p.Brand.Code,
+                        Description = p.Brand.Description
+                    } : null,
+                    Collection = p.Collection != null ? new
+                    {
+                        ID = p.Collection.ID,
+                        Code = p.Collection.Code,
+                        Description = p.Collection.Description,
+                        FIDBrand = p.Collection.FIDBrand
+                    } : null
+                })
+                .ToListAsync();
 
             // Return the products with HTTP 200 OK status
             return Ok(products);

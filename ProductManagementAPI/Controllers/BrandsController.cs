@@ -36,7 +36,14 @@ namespace ProductManagementAPI.Controllers
         public async Task<ActionResult<IEnumerable<Brand>>> GetBrands()
         {
             // Query the database to get all brands
-            var brands = await _context.Brands.ToListAsync();
+            var brands = await _context.Brands
+                .Select(b => new Brand
+                {
+                    ID = b.ID,
+                    Code = b.Code,
+                    Description = b.Description
+                })
+                .ToListAsync();
 
             // Return the brands with HTTP 200 OK status
             return Ok(brands);
